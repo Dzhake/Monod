@@ -326,6 +326,12 @@ public static class Renderer
         DrawTexture(Pixel, lineStart, color, null, (float)Math.Atan2(lineEnd.Y - lineStart.Y, lineEnd.X - lineStart.X), new Vector2(0f, 0.5f), new Vector2((lineStart - lineEnd).Length(), width));
     }
 
+    public static void DrawLine(Vector2 center, float length, float angle, Color color, float width = 1f)
+    {
+        if (Pixel is null) Guard.InvalidOperationException("Pixel is null");
+        DrawTexture(Pixel, center, color, null, angle, new Vector2(0.5f, 0.5f), new(length, width));
+    }
+
     /// <summary>
     /// Draws a rectangle.
     /// </summary>
@@ -408,14 +414,10 @@ public static class Renderer
         float hx = sin * halfHeight;
         float hy = cos * halfHeight;
 
-        Vector2 topLeft = new(centerX - dx + hx, centerY - dy - hy);
-        Vector2 topRight = new(centerX + dx + hx, centerY + dy - hy);
-        Vector2 bottomRight = new(centerX + dx - hx, centerY + dy + hy);
-        Vector2 bottomLeft = new(centerX - dx - hx, centerY - dy + hy);
+        DrawLine(new(centerX + hx, centerY - hy), height + borderWidth, angle, color.Value, borderWidth);
+        DrawLine(new(centerX - hx, centerY + hy), height + borderWidth, angle, color.Value, borderWidth);
 
-        DrawLine(topLeft, topRight, color.Value, borderWidth);
-        DrawLine(topRight, bottomRight, color.Value, borderWidth);
-        DrawLine(bottomRight, bottomLeft, color.Value, borderWidth);
-        DrawLine(bottomLeft, topLeft, color.Value, borderWidth);
+        DrawLine(new(centerX - dx, centerY - dy), width - borderWidth, angle + (MathF.PI / 2), color.Value, borderWidth);
+        DrawLine(new(centerX + dx, centerY + dy), width - borderWidth, angle + (MathF.PI / 2), color.Value, borderWidth);
     }
 }
