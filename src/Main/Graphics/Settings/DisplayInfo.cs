@@ -13,11 +13,11 @@ public class DisplayInfo
 
     public float RefreshRate { get; init; }
 
-    public SDL.SDL_Rect Bounds { get; init; }
+    public SDL.Rect Bounds { get; init; }
 
     public string FancyName => $"{Name} ({Width}x{Height} @{RefreshRate:0}Hz)";
 
-    public DisplayInfo(uint id, string name, int width, int height, float refreshRate, SDL.SDL_Rect bounds)
+    public DisplayInfo(uint id, string name, int width, int height, float refreshRate, SDL.Rect bounds)
     {
         Id = id;
         Name = name;

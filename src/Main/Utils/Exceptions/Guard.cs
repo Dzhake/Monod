@@ -1,3 +1,4 @@
+using SDL3;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -44,4 +45,21 @@ public static class Guard
 
     [DoesNotReturn]
     public static void JsonException(string message) => throw new JsonException(message);
+
+    //todo: new exception type for sdl errors?
+    [DoesNotReturn]
+    public static void SDLError() => throw new Exception("SDL: " + SDL.GetError());
+    public static T SDLError<T>() => throw new Exception("SDL: " + SDL.GetError());
+    [DoesNotReturn]
+    public static void SDLErrorIfNull(object? value)
+    {
+        if (value is null)
+            throw new Exception("SDL: " + SDL.GetError());
+    }
+    [DoesNotReturn]
+    public static void SDLErrorIfStructNull<T>(T? value)
+    {
+        if (value is null)
+            throw new Exception("SDL: " + SDL.GetError());
+    }
 }

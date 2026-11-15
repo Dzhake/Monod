@@ -57,8 +57,8 @@ public static class GraphicsSettings
 
     public static void Init()
     {
-        SDL.SDL_SetWindowMinimumSize(Renderer.Window.Handle, 1280, 720);
-        SDL.SDL_SetWindowAspectRatio(Renderer.Window.Handle, 16f / 9f, 16f / 9f);
+        SDL.SetWindowMinimumSize(Renderer.Window.Handle, 1280, 720);
+        SDL.SetWindowAspectRatio(Renderer.Window.Handle, 16f / 9f, 16f / 9f);
         RefreshDisplays();
         ApplyWindowMode();
         ApplyMouseLock();
@@ -67,7 +67,7 @@ public static class GraphicsSettings
 
     public static void ApplyMouseLock()
     {
-        SDL.SDL_SetWindowMouseGrab(Renderer.Window.Handle, MouseLock);
+        SDL.SetWindowMouseGrab(Renderer.Window.Handle, MouseLock);
     }
 
     public static void ApplyVSync()
@@ -76,34 +76,24 @@ public static class GraphicsSettings
         Renderer.deviceManager.ApplyChanges();
     }
 
-    public static unsafe void RefreshDisplays()
+    public static void RefreshDisplays()
     {
-        nint ptr = SDL.SDL_GetDisplays(out int count);
+        uint[]? displays = SDL.GetDisplays(out int count);
 
-        try
+        if (displays == null || count <= 0)
+            Guard.SDLError();
+
+        Displays = new DisplayInfo[count];
+
+        for (int i = 0; i < count; i++)
         {
-            if (ptr == nint.Zero || count <= 0)
-            {
-                Guard.Exception(SDL.SDL_GetError());
-                return;
-            }
+            uint displayId = displays[i];
 
-            Displays = new DisplayInfo[count];
-            uint* displayIds = (uint*)ptr.ToPointer();
+            var mode = GetCurrentDisplayMode(displayId);
 
-            for (int i = 0; i < count; i++)
-            {
-                uint displayId = displayIds[i];
+            if (!SDL.GetDisplayBounds(displayId, out var bounds)) Guard.SDLError();
 
-                SDL.SDL_DisplayMode* mode = SDL.SDL_GetCurrentDisplayMode(displayId);
-                SDL.SDL_GetDisplayBounds(displayId, out SDL.SDL_Rect bounds);
-
-                Displays[i] = new DisplayInfo(displayId, SDL.SDL_GetDisplayName(displayId), mode->w, mode->h, mode->refresh_rate, bounds);
-            }
-        }
-        finally
-        {
-            SDL.SDL_free(ptr);
+            Displays[i] = new DisplayInfo(displayId, SDL.GetDisplayName(displayId) ?? Guard.SDLError<string>(), mode.W, mode.H, mode.RefreshRate, bounds);
         }
 
         if (Displays.Length == 0) Guard.Exception("Could not find any displays.");
@@ -115,45 +105,36 @@ public static class GraphicsSettings
     /// </summary>
     public static void ApplyWindowMode()
     {
-        bool fullscreen = windowMode == WindowMode.Fullscreen;
-        DisplayInfo display = Displays[SelectedDisplay];
-        GraphicsDeviceManager deviceManager = Renderer.deviceManager;
+        bool exclusiveFullscreen = windowMode == WindowMode.ExclusiveFullscreen;
+        var display = Displays[SelectedDisplay];
+        var deviceManager = Renderer.deviceManager;
 
         nint window = Renderer.Window.Handle;
+
+        // Make sure the window is correctly maximized before attempting to use the size.
+        if (windowMode == WindowMode.Maximized)
+            SDL.MaximizeWindow(window);
+        else
+            SDL.RestoreWindow(window);
+        SDL.SyncWindow(window);
+
+        // determine WindowSize
         switch (windowMode)
         {
-            case WindowMode.Fullscreen:
-                WindowSize = new(display.Width, display.Height);
-                deviceManager.PreferredBackBufferWidth = WindowSize.X;
-                deviceManager.PreferredBackBufferHeight = WindowSize.Y;
-                break;
-            case WindowMode.Windowed:
-                //Fix window position not being (and, as the result, being set to 0,0) when swtching from fullscreen to windowed.
-                if (deviceManager.IsFullScreen)
-                {
-                    deviceManager.IsFullScreen = false;
-                    deviceManager.ApplyChanges();
-                }
-
-                SDL.SDL_RestoreWindow(window);
-                WindowSize = new(1280, 720);
-                break;
-            case WindowMode.Borderless:
-                SDL.SDL_RestoreWindow(window);
-                WindowSize = new(display.Width, display.Height);
-                break;
-            case WindowMode.Maximized:
-                SDL.SDL_MaximizeWindow(window);
-                SDL.SDL_SyncWindow(window);
-                SDL.SDL_GetWindowSize(window, out WindowSize.X, out WindowSize.Y);
-                break;
+        case WindowMode.ExclusiveFullscreen:
+        case WindowMode.Borderless:
+            WindowSize = new(display.Width, display.Height);
+            break;
+        case WindowMode.Windowed:
+            WindowSize = new(1280, 720);
+            break;
+        case WindowMode.Maximized:
+            SDL.GetWindowSize(window, out WindowSize.X, out WindowSize.Y);
+            break;
         }
 
-        //enabling IsBorderless breaks mouse position when window is not at 0,0 for some reason.
-        Renderer.Window.IsBorderless = windowMode == WindowMode.Borderless;
-        //setting IsFullScreen in borderless breaks window capturing (recording), maybe try to investigate?
-        deviceManager.IsFullScreen = windowMode is WindowMode.Fullscreen;
-        deviceManager.HardwareModeSwitch = fullscreen;
+        deviceManager.IsFullScreen = exclusiveFullscreen;
+        deviceManager.HardwareModeSwitch = exclusiveFullscreen;
         ApplyWindowSize();
     }
 
@@ -183,30 +164,22 @@ public static class GraphicsSettings
         Renderer.Window.Position = GetWindowPosition();
     }
 
-    public static unsafe Point GetWindowPosition()
+    public static Point GetWindowPosition()
     {
-        SDL.SDL_DisplayMode* displayMode = GetSelectDisplayMode();
-        if (displayMode is null) return WindowPosition;
+        var displayMode = GetCurrentDisplayMode(CurrentDisplay.Id);
         if (windowMode == WindowMode.Windowed)
-            return CenterWindow ? (new Point(displayMode->w, displayMode->h) - WindowSize).Divide(2) : WindowPosition;
+            return CenterWindow ? (new Point(displayMode.W, displayMode.H) - WindowSize).Divide(2) : WindowPosition;
         else
             return Point.Zero;
     }
 
-    private static unsafe SDL.SDL_DisplayMode* GetSelectDisplayMode()
+    private static SDL.DisplayMode GetCurrentDisplayMode(uint displayId)
     {
-        SDL.SDL_DisplayMode* displayMode = SDL.SDL_GetCurrentDisplayMode(CurrentDisplay.Id);
-        if (displayMode is null)
-        {
-            string error = SDL.SDL_GetError();
-            Guard.Exception($"SDL error in GraphicsSettings.ApplyWindowSizeChanges: {error}");
-        }
-
-        return displayMode;
+        return SDL.GetCurrentDisplayMode(displayId) ?? Guard.SDLError<SDL.DisplayMode>();
     }
 
     public static bool IsWindowMaximized(nint window)
     {
-        return SDL.SDL_GetWindowFlags(window).HasFlag(SDL.SDL_WindowFlags.SDL_WINDOW_MAXIMIZED);
+        return SDL.GetWindowFlags(window).HasFlag(SDL.WindowFlags.Maximized);
     }
 }

@@ -1,6 +1,3 @@
-[submodule "src/SDL3-CS"]
-	path = src/SDL3-CS
-	url = https://github.com/flibitijibibo/SDL3-CS
 [submodule "src/Friflo.Engine.ECS"]
 	path = src/Friflo.Engine.ECS
 	url = https://github.com/Dzhake/Friflo.Engine.ECS.git

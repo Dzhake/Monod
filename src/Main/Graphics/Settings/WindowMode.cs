@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using SDL3;
+﻿using SDL3;
 
 namespace Monod.Graphics.Settings;
 
@@ -9,22 +8,22 @@ namespace Monod.Graphics.Settings;
 public enum WindowMode
 {
     /// <summary>
-    /// Window size is set to screen size, and device.IsFullscreen is set to <see langword="true"/>.
-    /// </summary>
-    Fullscreen,
-
-    /// <summary>
-    /// Window size is any, window position is any.
+    /// Window size and window position are set by the user.
     /// </summary>
     Windowed,
 
     /// <summary>
-    /// Window size is set to screen size, and window position is set to <see cref="Point.Zero"/>.
+    /// Window size is set to the screen size, and window position is set to <see cref="Point.Zero"/>. Actual borderless is buggy as hell (i.e. issues with window capturing, being over 'always-on-top' windows such as picture-in-picture videos, some issues with mouse position, etc.), so currently this is just windowed with set parameters.
     /// </summary>
     Borderless,
 
     /// <summary>
-    /// <see cref="SDL.SDL_MaximizeWindow"/> is used.
+    /// Same as <see cref="Borderless"/>, but sets <see cref="GraphicsDeviceManager.IsFullScreen"/> and <see cref="GraphicsDeviceManager.HardwareModeSwitch"/> to <see langword="true"/>.
+    /// </summary>
+    ExclusiveFullscreen,
+
+    /// <summary>
+    /// <see cref="SDL.MaximizeWindow"/> is used.
     /// </summary>
     Maximized,
 }

@@ -70,7 +70,7 @@ public abstract class MonodGame : Game
         Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
         Thread.CurrentThread.CurrentUICulture = CultureInfo.InvariantCulture;
 
-        SDL.SDL_Init(SDL.SDL_InitFlags.SDL_INIT_VIDEO);
+        SDL.Init(SDL.InitFlags.Video);
 
         soloud = new();
         soloud.init();

@@ -17,8 +17,6 @@
     <ItemGroup>
 		<!-- Project references -->
 		
-		<ProjectReference Include="../SDL3-CS/SDL3/SDL3.Core.csproj" />
-		
 		<!--
 		Added it as a project, because there are some hardcoded consts i might want to change in the future.
 		Usage reason: default file system watcher raises a hell ton of events when VS saves a file. 12 events for one save is too much.
@@ -39,6 +37,12 @@
 		<PackageReference Include="MonoGame.Runtime.Mac.Vulkan" Version="3.8.6" />
 		<PackageReference Include="MonoGame.Runtime.Linux.Vulkan" Version="3.8.6" />
 		-->
+		
+		<!-- TODO(crossplatform, vital but later): This package puts the SDL3.dll in the runtimes/.../native/ while the sdl2-compat looks for it near the executable by default. Probably i should set LD_LIBRARY_PATH in the Main, to make it look in the correct folder, or something like that. -->
+		<PackageReference Include="SDL3-CS" Version="3.4.20" />
+		<PackageReference Include="SDL3-CS.Windows" Version="3.4.20" />
+		<PackageReference Include="SDL3-CS.MacOS" Version="3.4.20" />
+		<PackageReference Include="SDL3-CS.Linux" Version="3.4.20" />
 
 		<PackageReference Include="ShadowDusk.Compiler" Version="0.21.0" />
 		<PackageReference Include="Chasm.SemanticVersioning" Version="2.8.2" />
