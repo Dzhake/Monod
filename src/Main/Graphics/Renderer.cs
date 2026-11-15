@@ -4,6 +4,7 @@ using Monod.Graphics.Fonts.Bitmap;
 using Monod.Graphics.Settings;
 using Monod.MathModule;
 using Monod.Utils.Exceptions;
+using System.Diagnostics;
 
 namespace Monod.Graphics;
 
@@ -322,13 +323,13 @@ public static class Renderer
     /// <exception cref="InvalidOperationException"><see cref="Pixel"/> is null</exception>
     public static void DrawLine(Vector2 lineStart, Vector2 lineEnd, Color color, float width = 1f)
     {
-        if (Pixel is null) Guard.InvalidOperationException("Pixel is null");
+        Debug.Assert(Pixel is not null, "Pixel is null");
         DrawTexture(Pixel, lineStart, color, null, (float)Math.Atan2(lineEnd.Y - lineStart.Y, lineEnd.X - lineStart.X), new Vector2(0f, 0.5f), new Vector2((lineStart - lineEnd).Length(), width));
     }
 
     public static void DrawLine(Vector2 center, float length, float angle, Color color, float width = 1f)
     {
-        if (Pixel is null) Guard.InvalidOperationException("Pixel is null");
+        Debug.Assert(Pixel is not null, "Pixel is null");
         DrawTexture(Pixel, center, color, null, angle, new Vector2(0.5f, 0.5f), new(length, width));
     }
 
@@ -340,7 +341,7 @@ public static class Renderer
     /// <param name="color">Rectangle's color, <see cref="Color.White"/> by default.</param>
     public static void DrawRect(Vector2 p1, Vector2 p2, Color? color = null)
     {
-        if (Pixel is null) Guard.InvalidOperationException("Pixel is null");
+        Debug.Assert(Pixel is not null, "Pixel is null");
         DrawTexture(Pixel, p1, color, null, 0f, Vector2.Zero, new Vector2(p2.X - p1.X, p2.Y - p1.Y));
     }
 
@@ -390,7 +391,7 @@ public static class Renderer
     /// <param name="color">Color of the rectangle.</param>
     public static void DrawRotRect(float centerX, float centerY, float width, float height, float angle, Color? color = null)
     {
-        if (Pixel is null) Guard.InvalidOperationException("Pixel is null");
+        Debug.Assert(Pixel is not null, "Pixel is null");
         color ??= Color.White;
         DrawTexture(Pixel, new Vector2(centerX, centerY), color, null, angle, new(0.5f, 0.5f), new Vector2(width, height));
     }
@@ -399,7 +400,7 @@ public static class Renderer
 
     public static void DrawHollowRotRect(float centerX, float centerY, float width, float height, float angle, Color? color = null, float borderWidth = 1f)
     {
-        if (Pixel is null) Guard.InvalidOperationException("Pixel is null");
+        Debug.Assert(Pixel is not null, "Pixel is null");
         color ??= Color.White;
 
         float cos = MathF.Cos(angle);
