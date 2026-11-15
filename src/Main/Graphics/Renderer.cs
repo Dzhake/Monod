@@ -74,11 +74,6 @@ public static class Renderer
     public static Texture2D Pixel = null!;
 
     /// <summary>
-    /// Color with all values set to 0.
-    /// </summary>
-    public static readonly Color EmptyColor = new(0, 0, 0, 0);
-
-    /// <summary>
     /// <see cref="GameWindow"/> of running game.
     /// </summary>
     public static GameWindow Window = null!;
