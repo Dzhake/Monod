@@ -243,6 +243,7 @@ public static class Renderer
     public static void DrawTexture(Texture2D texture, Vector2 position, Color? color = null, Rectangle? sourceRectangle = null,
     float rotation = 0, Vector2? origin = null, Vector2? scale = null, SpriteEffects effects = SpriteEffects.None, float layerDepth = 0)
     {
+        spriteBatch.Draw()
         spriteBatch.Draw(texture, position, sourceRectangle, color ?? Color.White, rotation, origin ?? Vector2.Zero, scale ?? Vector2.One, effects, layerDepth);
     }
 
@@ -410,10 +411,10 @@ public static class Renderer
         float hx = sin * halfHeight;
         float hy = cos * halfHeight;
 
-        DrawLine(new(centerX + hx, centerY - hy), height + borderWidth, angle, color.Value, borderWidth);
-        DrawLine(new(centerX - hx, centerY + hy), height + borderWidth, angle, color.Value, borderWidth);
+        DrawLine(new(centerX + hx, centerY - hy), width + borderWidth, angle, color.Value, borderWidth);
+        DrawLine(new(centerX - hx, centerY + hy), width + borderWidth, angle, color.Value, borderWidth);
 
-        DrawLine(new(centerX - dx, centerY - dy), width - borderWidth, angle + (MathF.PI / 2), color.Value, borderWidth);
-        DrawLine(new(centerX + dx, centerY + dy), width - borderWidth, angle + (MathF.PI / 2), color.Value, borderWidth);
+        DrawLine(new(centerX - dx, centerY - dy), height - borderWidth, angle + (MathF.PI / 2), color.Value, borderWidth);
+        DrawLine(new(centerX + dx, centerY + dy), height - borderWidth, angle + (MathF.PI / 2), color.Value, borderWidth);
     }
 }
