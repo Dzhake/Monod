@@ -243,7 +243,6 @@ public static class Renderer
     public static void DrawTexture(Texture2D texture, Vector2 position, Color? color = null, Rectangle? sourceRectangle = null,
     float rotation = 0, Vector2? origin = null, Vector2? scale = null, SpriteEffects effects = SpriteEffects.None, float layerDepth = 0)
     {
-        spriteBatch.Draw()
         spriteBatch.Draw(texture, position, sourceRectangle, color ?? Color.White, rotation, origin ?? Vector2.Zero, scale ?? Vector2.One, effects, layerDepth);
     }
 
