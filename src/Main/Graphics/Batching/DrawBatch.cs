@@ -6,13 +6,13 @@ public record struct DrawBatch : IComparable<DrawBatch>
 {
     public Entity entity;
     public RenderDepth renderDepth;
-    public IDrawer Drawer;
+    public DrawBatchCallback Callback;
 
-    public DrawBatch(Entity entity, RenderDepth renderDepth, IDrawer drawer)
+    public DrawBatch(Entity entity, RenderDepth renderDepth, DrawBatchCallback callback)
     {
         this.entity = entity;
         this.renderDepth = renderDepth;
-        Drawer = drawer;
+        Callback = callback;
     }
 
     ///<inheritdoc/>

@@ -7,31 +7,34 @@ public class DrawBatcher
 {
     public List<DrawBatch> Batches = new();
 
-    public void Add(Entity entity, IDrawer drawer, RenderDepth depth, SystemCtx ctx)
+    public void Add(Entity entity, DrawBatchCallback callback, RenderDepth depth, SystemCtx ctx)
     {
-        Batches.Add(new(entity, depth, drawer));
+        Batches.Add(new(entity, depth, callback));
     }
 
     public void Flush(SystemCtx ctx)
     {
         Batches.Sort();
 
-        IDrawer? prev = null;
+        DrawBatchCallback? prev = null;
 
         Renderer.Begin();
         foreach (var batch in Batches)
         {
-            if (prev != null && prev != batch.Drawer)
+            if (prev != null && prev != batch.Callback)
             {
                 Renderer.End();
                 Renderer.Begin();
             }
 
-            batch.Drawer.Draw(batch.entity, ctx);
-            prev = batch.Drawer;
+            batch.Callback(batch.entity, ctx);
+            prev = batch.Callback;
         }
 
         Batches.Clear();
         Renderer.End();
     }
 }
+
+
+public delegate void DrawBatchCallback(Entity entity, SystemCtx ctx);

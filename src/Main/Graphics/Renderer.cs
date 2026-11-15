@@ -2,6 +2,8 @@
 using Microsoft.Xna.Framework.Graphics;
 using Monod.Graphics.Fonts.Bitmap;
 using Monod.Graphics.Settings;
+using Monod.MathModule;
+using Monod.Utils.Exceptions;
 
 namespace Monod.Graphics;
 
@@ -118,7 +120,7 @@ public static class Renderer
     /// <exception cref="InvalidOperationException"><see cref="deviceManager"/> is null.</exception>
     public static void Initialize(Game game)
     {
-        if (deviceManager == null) throw new InvalidOperationException("deviceManager is null. Verify that Renderer.OnGameCreated is called.");
+        if (deviceManager == null) Guard.InvalidOperationException("deviceManager is null. Verify that Renderer.OnGameCreated is called.");
         device = game.GraphicsDevice;
         Window = game.Window;
         spriteBatch = new SpriteBatch(game.GraphicsDevice);
@@ -320,15 +322,8 @@ public static class Renderer
     /// <exception cref="InvalidOperationException"><see cref="Pixel"/> is null</exception>
     public static void DrawLine(Vector2 lineStart, Vector2 lineEnd, Color color, float width = 1f)
     {
-        if (Pixel is null) throw new InvalidOperationException("Pixel is null");
+        if (Pixel is null) Guard.InvalidOperationException("Pixel is null");
         DrawTexture(Pixel, lineStart, color, null, (float)Math.Atan2(lineEnd.Y - lineStart.Y, lineEnd.X - lineStart.X), new Vector2(0f, 0.5f), new Vector2((lineStart - lineEnd).Length(), width));
-    }
-
-    public static void DrawRotRect(float centerX, float centerY, float width, float height, float angle, Color? color = null)
-    {
-        if (Pixel is null) throw new InvalidOperationException("Pixel is null");
-        color ??= Color.White;
-        DrawTexture(Pixel, new Vector2(centerX, centerY), color, null, angle, new(0.5f, 0.5f), new Vector2(width, height));
     }
 
     /// <summary>
@@ -339,7 +334,7 @@ public static class Renderer
     /// <param name="color">Rectangle's color, <see cref="Color.White"/> by default.</param>
     public static void DrawRect(Vector2 p1, Vector2 p2, Color? color = null)
     {
-        if (Pixel is null) throw new InvalidOperationException("Pixel is null");
+        if (Pixel is null) Guard.InvalidOperationException("Pixel is null");
         DrawTexture(Pixel, p1, color, null, 0f, Vector2.Zero, new Vector2(p2.X - p1.X, p2.Y - p1.Y));
     }
 
@@ -374,4 +369,53 @@ public static class Renderer
     /// <param name="borderWidth">Width of lines used to make rectangle.</param>
     public static void DrawHollowRect(Rectangle rectangle, Color color, float borderWidth = 1f) =>
         DrawHollowRect(new Vector2(rectangle.Left, rectangle.Top), new Vector2(rectangle.Right, rectangle.Bottom), color, borderWidth);
+
+    public static void DrawRotRect(OrientedRect rect, Color? color = null) => DrawRotRect(rect.Center.X, rect.Center.Y, rect.Width, rect.Height, rect.Angle, color);
+    public static void DrawRotRect(AABB rect, float rotation, Color? color = null) => DrawRotRect(rect.Center.X, rect.Center.Y, rect.Width, rect.Height, rotation, color);
+
+    /// <summary>
+    /// Draws an oriented rectangle.
+    /// </summary>
+    /// <param name="centerX">X position of the rectangle's center in pixels.</param>
+    /// <param name="centerY">Y position of the rectangle's center in pixels.</param>
+    /// <param name="width">Width of the rectangle in pixels.</param>
+    /// <param name="height">Height of the rectangle in pixels.</param>
+    /// <param name="angle">Orientation of the rectangle in radians.</param>
+    /// <param name="color">Color of the rectangle.</param>
+    public static void DrawRotRect(float centerX, float centerY, float width, float height, float angle, Color? color = null)
+    {
+        if (Pixel is null) Guard.InvalidOperationException("Pixel is null");
+        color ??= Color.White;
+        DrawTexture(Pixel, new Vector2(centerX, centerY), color, null, angle, new(0.5f, 0.5f), new Vector2(width, height));
+    }
+
+    public static void DrawHollowRotRect(OrientedRect rect, Color? color = null, float borderWidth = 1f) => DrawHollowRotRect(rect.Center.X, rect.Center.Y, rect.Width, rect.Height, rect.Angle, color, borderWidth);
+
+    public static void DrawHollowRotRect(float centerX, float centerY, float width, float height, float angle, Color? color = null, float borderWidth = 1f)
+    {
+        if (Pixel is null) Guard.InvalidOperationException("Pixel is null");
+        color ??= Color.White;
+
+        float cos = MathF.Cos(angle);
+        float sin = MathF.Sin(angle);
+
+        float halfWidth = width * 0.5f;
+        float halfHeight = height * 0.5f;
+
+        float dx = cos * halfWidth;
+        float dy = sin * halfWidth;
+
+        float hx = sin * halfHeight;
+        float hy = cos * halfHeight;
+
+        Vector2 topLeft = new(centerX - dx + hx, centerY - dy - hy);
+        Vector2 topRight = new(centerX + dx + hx, centerY + dy - hy);
+        Vector2 bottomRight = new(centerX + dx - hx, centerY + dy + hy);
+        Vector2 bottomLeft = new(centerX - dx - hx, centerY - dy + hy);
+
+        DrawLine(topLeft, topRight, color.Value, borderWidth);
+        DrawLine(topRight, bottomRight, color.Value, borderWidth);
+        DrawLine(bottomRight, bottomLeft, color.Value, borderWidth);
+        DrawLine(bottomLeft, topLeft, color.Value, borderWidth);
+    }
 }
