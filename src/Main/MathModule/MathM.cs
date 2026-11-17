@@ -31,8 +31,6 @@ public static class MathM
 
     public static Vector2 VectorFromRot(float rotation)
     {
-        // Looks like MG.Extended's Vec->Angle conversion considers 'up' to be the default? Or something like that. Anyway, doing this makes the conversion work correctly both ways.
-        float angle = rotation - (MathF.PI / 2);
-        return new(MathF.Cos(angle), MathF.Sin(angle));
+        return new(MathF.Cos(rotation), MathF.Sin(rotation));
     }
 }

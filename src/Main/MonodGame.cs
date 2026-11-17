@@ -193,7 +193,6 @@ public abstract class MonodGame : Game
     protected override void Draw(GameTime gameTime)
     {
         if (OnFocusLossHelper.ShouldPauseWhenWindowOutOfFocus(GraphicsSettings.FocusLossBehaviour) && !IsActive) return;
-        GraphicsDevice.Clear(Color.Black);
         if (ModManager.InProgress)
         {
             var font = GlobalFonts.MenuFont;

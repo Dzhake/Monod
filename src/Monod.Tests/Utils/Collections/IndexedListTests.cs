@@ -1,4 +1,4 @@
-﻿using Monod.Shared.Collections;
+﻿using Monod.Utils.Collections;
 
 namespace Monod.Tests.Utils.Collections;
 
@@ -81,7 +81,7 @@ public class IndexedListTests
     public void AddHandler()
     {
         var list = new IndexedList<int?>();
-        Func<int, int?> handler = index => index * 2 + 1;
+        Func<int, int?> handler = index => (index * 2) + 1;
         list.Add(handler);
         list.Add(handler);
         list.Add(handler);
@@ -250,7 +250,7 @@ public class IndexedListTests
         list.RemoveAt(1);
 
         var items = new List<string>();
-        foreach (var item in list)
+        foreach (string item in list)
             items.Add(item);
 
         CollectionAssert.AreEqual(new[] { "first" }, items);
@@ -265,7 +265,7 @@ public class IndexedListTests
             "second"
         };
 
-        var array = new string[2];
+        string[] array = new string[2];
         list.CopyTo(array, 0);
 
         CollectionAssert.AreEqual(new[] { "first", "second" }, array);
