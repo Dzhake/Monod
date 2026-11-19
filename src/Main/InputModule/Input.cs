@@ -70,7 +70,7 @@ public static class Input
     public static void Initialize(Game game)
     {
         KeyString = new StringBuilder();
-        GameWindow win = game.Window;
+        var win = game.Window;
         win.TextInput += OnTextInput;
         win.KeyDown += OnKeyDown;
         win.KeyUp += OnKeyUp;
@@ -99,8 +99,8 @@ public static class Input
     {
         PrevState = CurState;
 
-        KeyboardState keyboard = Keyboard.GetState();
-        MouseState mouse = Mouse.GetState();
+        var keyboard = Keyboard.GetState();
+        var mouse = Mouse.GetState();
         float mouseWheelDiff = mouse.ScrollWheelValue - PrevState.Mouse.ScrollWheelValue;
         float horizontalMouseWheelDiff = mouse.HorizontalScrollWheelValue - PrevState.Mouse.HorizontalScrollWheelValue;
         var gamepads = new GamePadState[MaximumGamePadCount];
@@ -117,7 +117,7 @@ public static class Input
         //Update players and their last used device
         for (int i = 0; i < Players.Length; i++)
         {
-            Player player = Players[i];
+            var player = Players[i];
             player.Update(CurState, i);
 
             if (!player.UsesKeyboard)
@@ -149,7 +149,7 @@ public static class Input
         if (Players[playerIndex].UsesKeyboard && KeyboardKeysReleased.Count > 0)
             return KeyboardKeysReleased.First();
 
-        for (Key i = MIN_EXISTING_KEY; i < Key.None; i++)
+        for (var i = MIN_EXISTING_KEY; i < Key.None; i++)
             if (KeyReleased(i, playerIndex)) return i;
 
         return Key.None;
@@ -166,7 +166,7 @@ public static class Input
         if (Players[playerIndex].UsesKeyboard && KeyboardKeysPressed.Count > 0)
             return KeyboardKeysPressed.First();
 
-        for (Key i = MIN_EXISTING_KEY; i < Key.None; i++)
+        for (var i = MIN_EXISTING_KEY; i < Key.None; i++)
             if (KeyPressed(i, playerIndex)) return i;
 
         return Key.None;
@@ -196,7 +196,7 @@ public static class Input
     [Pure]
     public static float GetValue(InputState state, Key key, int playerIndex = 0)
     {
-        ImGuiIOPtr imguiIO = ImGui.GetIO();
+        var imguiIO = ImGui.GetIO();
         bool keyboardKey = IsKeyboardKey(key);
         bool gamepadKey = IsGamepadKey(key);
         bool mouseKey = !(keyboardKey || gamepadKey);
@@ -298,7 +298,7 @@ public static class Input
             if (value >= 0) return 0;
             value = -value;
         }
-        InputSettings settings = Players[playerIndex].Settings;
+        var settings = Players[playerIndex].Settings;
         if (value <= settings.SticksDeadZone) return 0;
         return (value - settings.SticksDeadZone) / (1 - settings.SticksDeadZone); //TODO (an easy task - high priority) verify that this works
     }
@@ -401,5 +401,9 @@ public static class Input
 
     [Pure]
     public static Vector2 MousePos(InputState? state = null) => (state ?? CurState).Mouse.Position.ToVector2();
+
+    public static bool IsCtrlDown(InputState? state = null) => (state ?? CurState).Ctrl;
+    public static bool IsShiftDown(InputState? state = null) => (state ?? CurState).Shift;
+    public static bool IsAltDown(InputState? state = null) => (state ?? CurState).Alt;
     #endregion
 }
