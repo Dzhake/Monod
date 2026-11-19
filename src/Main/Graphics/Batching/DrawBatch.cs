@@ -8,15 +8,12 @@ public record struct DrawBatch : IComparable<DrawBatch>
     public RenderDepth renderDepth;
     public DrawBatchCallback Callback;
 
-    public DrawBatch(Entity entity, RenderDepth renderDepth, DrawBatchCallback callback)
+    public DrawBatch()
     {
-        this.entity = entity;
-        this.renderDepth = renderDepth;
-        Callback = callback;
     }
 
     ///<inheritdoc/>
-    public readonly int CompareTo(DrawBatch other)
+    public int CompareTo(DrawBatch other)
     {
         return -renderDepth.CompareTo(other.renderDepth);
     }
