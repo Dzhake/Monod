@@ -14,11 +14,11 @@ public class SystemGroup : SystemBase, IEnumerable
         ChildSystems = new();
     }
 
-    public override void OnCtxChanged(SystemCtx ctx)
+    public override void OnCtxChanged(SystemCtx? oldCtx, SystemCtx ctx)
     {
         foreach (var system in ChildSystems)
         {
-            system.OnCtxChanged(ctx);
+            system.OnCtxChanged(oldCtx, ctx);
         }
     }
 

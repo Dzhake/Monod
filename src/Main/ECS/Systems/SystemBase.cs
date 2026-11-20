@@ -45,7 +45,7 @@ public abstract class SystemBase
         return IsActive && ((ActiveInStores & ctx.Stores) != Stores.None);
     }
 
-    public virtual void OnCtxChanged(SystemCtx ctx) { }
+    public virtual void OnCtxChanged(SystemCtx? oldCtx, SystemCtx ctx) { }
 
     public abstract void Update(SystemCtx ctx);
 }

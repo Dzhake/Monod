@@ -20,9 +20,9 @@ public class SystemRoot : SystemGroup
         ctx.cb.Playback();
     }
 
-    public void SetContext(SystemCtx ctx)
+    public void SetContext(SystemCtx? oldCtx, SystemCtx ctx)
     {
         Ctx = ctx;
-        OnCtxChanged(ctx);
+        OnCtxChanged(oldCtx, ctx);
     }
 }

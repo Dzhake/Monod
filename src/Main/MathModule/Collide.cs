@@ -243,4 +243,36 @@ public static class Collide
         return MathF.Abs(rotated.X) <= width * 0.5f &&
                MathF.Abs(rotated.Y) <= height * 0.5f;
     }
+
+    public static bool RectsIntersect(OrientedRect a, OrientedRect b)
+    {
+        // Two convex shapes intersect iff they overlap on every candidate separating axis;
+        // for two rects those are the four face normals.
+        return OverlapsOnAxis(a, b, a.Angle)
+            && OverlapsOnAxis(a, b, a.Angle + MathHelper.PiOver2)
+            && OverlapsOnAxis(a, b, b.Angle)
+            && OverlapsOnAxis(a, b, b.Angle + MathHelper.PiOver2);
+    }
+
+    private static bool OverlapsOnAxis(OrientedRect a, OrientedRect b, float axisAngle)
+    {
+        float nx = MathF.Cos(axisAngle);
+        float ny = MathF.Sin(axisAngle);
+
+        float dx = b.Center.X - a.Center.X;
+        float dy = b.Center.Y - a.Center.Y;
+        float centerDist = MathF.Abs((dx * nx) + (dy * ny));
+
+        return centerDist <= ProjectedRadius(a, nx, ny) + ProjectedRadius(b, nx, ny);
+    }
+
+    private static float ProjectedRadius(OrientedRect r, float nx, float ny)
+    {
+        float cos = MathF.Cos(r.Angle);
+        float sin = MathF.Sin(r.Angle);
+
+        // halfWidth * |axis . xAxis| + halfHeight * |axis . yAxis|
+        return (MathF.Abs((nx * cos) + (ny * sin)) * (r.Width * 0.5f))
+             + (MathF.Abs((ny * cos) - (nx * sin)) * (r.Height * 0.5f));
+    }
 }
