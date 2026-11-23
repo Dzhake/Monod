@@ -401,9 +401,15 @@ public static class Input
 
     [Pure]
     public static Vector2 MousePos(InputState? state = null) => (state ?? CurState).Mouse.Position.ToVector2();
+    [Pure]
+    public static bool IsMouseCaptured() => ImGui.GetIO().WantCaptureMouse;
 
+    [Pure]
     public static bool IsCtrlDown(InputState? state = null) => (state ?? CurState).Ctrl;
+    [Pure]
     public static bool IsShiftDown(InputState? state = null) => (state ?? CurState).Shift;
+    [Pure]
     public static bool IsAltDown(InputState? state = null) => (state ?? CurState).Alt;
+
     #endregion
 }
