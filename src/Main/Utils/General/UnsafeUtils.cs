@@ -1,6 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 
-namespace Monod.Utils;
+namespace Monod.Utils.General;
 
 public static class UnsafeUtils
 {

@@ -1,4 +1,4 @@
-﻿namespace Monod.Utils;
+﻿namespace Monod.Utils.General;
 
 public static class Randoms
 {

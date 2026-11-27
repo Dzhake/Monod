@@ -1,7 +1,7 @@
 ﻿using Friflo.Engine.ECS;
 using MLEM.Maths;
 using Monod.TimeModule;
-using Monod.Utils;
+using Monod.Utils.General;
 
 namespace Monod.ECS.Tweening;
 

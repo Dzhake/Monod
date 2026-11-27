@@ -29,6 +29,6 @@ public readonly record struct Keybind(Key key, KeyModifiers modifiers = KeyModif
     [Pure]
     public bool IsActive(InputState state, int playerIndex)
     {
-        return (modifiers == KeyModifiers.Any || modifiers == state.GetActiveModifiers()) && Input.GetValue(state, key, playerIndex) != 0;
+        return (modifiers == KeyModifiers.Any || modifiers == state.GetActiveModifiers()) && (key == Key.None || Input.GetValue(state, key, playerIndex) != 0);
     }
 }
