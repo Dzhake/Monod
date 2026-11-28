@@ -10,7 +10,7 @@ public static class ImGuiExt
     extension(ImGui)
     {
         /// <summary>
-        /// Like <see cref="ImGui.InputInt"/> but float <see cref="long"/>.
+        /// Like <see cref="ImGui.InputInt"/> but for <see cref="long"/>.
         /// </summary>
         public static unsafe bool InputLong(ReadOnlySpan<byte> label, ref long v)
         {
