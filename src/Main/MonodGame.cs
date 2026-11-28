@@ -138,6 +138,7 @@ public abstract class MonodGame : Game
         Assets.RegisterAssetManager(MainAssetManager, "");
 
         imGuiRenderer = new ImGuiRenderer(this);
+        ImGui.GetIO().ConfigFlags |= ImGuiConfigFlags.DockingEnable;
 
         base.Initialize();
         ModManager.EnqueueLoadEnabledMods();
@@ -234,6 +235,7 @@ public abstract class MonodGame : Game
         }
 
         imGuiRenderer.BeforeLayout(Time.DeltaTime);
+        ImGui.DockSpaceOverViewport(0, ImGui.GetMainViewport(), ImGuiDockNodeFlags.PassthruCentralNode);
         DrawM();
         base.Draw(gameTime);
         imGuiRenderer.AfterLayout();
