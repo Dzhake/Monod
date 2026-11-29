@@ -1,6 +1,5 @@
 ﻿//copypasted from https://github.com/HexaEngine/Hexa.NET.ImGui/tree/main/Examples/ExampleMonoGame with minor modifications, MIT license.
 using Hexa.NET.ImGui;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System.Runtime.InteropServices;
@@ -42,7 +41,7 @@ public class ImGuiRenderer
     {
         ArgumentNullException.ThrowIfNull(game);
 
-        ImGuiContextPtr context = ImGui.CreateContext();
+        var context = ImGui.CreateContext();
         ImGui.SetCurrentContext(context);
 
         _game = game;
@@ -65,11 +64,11 @@ public class ImGuiRenderer
 
     private void SetupBackendCapabilities()
     {
-        ImGuiIOPtr io = ImGui.GetIO();
+        var io = ImGui.GetIO();
         io.BackendFlags |= ImGuiBackendFlags.RendererHasTextures;
 
         // Set up platform IO for texture management
-        ImGuiPlatformIOPtr platformIO = ImGui.GetPlatformIO();
+        var platformIO = ImGui.GetPlatformIO();
 
         if (_graphicsDevice.GraphicsProfile == GraphicsProfile.Reach)
         {
@@ -87,7 +86,7 @@ public class ImGuiRenderer
     {
         IntPtr texId = new IntPtr(_nextTexId++);
 
-        TextureInfo textureInfo = new TextureInfo()
+        var textureInfo = new TextureInfo()
         {
             Texture = texture,
             IsManaged = false,
@@ -100,7 +99,7 @@ public class ImGuiRenderer
 
     public virtual void UnbindTexture(ImTextureRef textureRef)
     {
-        if (_textures.TryGetValue(textureRef.TexID, out TextureInfo textureInfo))
+        if (_textures.TryGetValue(textureRef.TexID, out var textureInfo))
         {
             if (textureInfo.IsManaged)
             {
@@ -114,28 +113,28 @@ public class ImGuiRenderer
     {
         switch (textureData.Status)
         {
-            case ImTextureStatus.WantCreate:
-                CreateTexture(textureData);
-                break;
+        case ImTextureStatus.WantCreate:
+            CreateTexture(textureData);
+            break;
 
-            case ImTextureStatus.WantUpdates:
-                UpdateTextureData(textureData);
-                break;
+        case ImTextureStatus.WantUpdates:
+            UpdateTextureData(textureData);
+            break;
 
-            case ImTextureStatus.WantDestroy:
-                DestroyTexture(textureData);
-                break;
+        case ImTextureStatus.WantDestroy:
+            DestroyTexture(textureData);
+            break;
 
-            case ImTextureStatus.Ok:
-                // Nothing to do
-                break;
+        case ImTextureStatus.Ok:
+            // Nothing to do
+            break;
         }
     }
 
     private unsafe void CreateTexture(ImTextureDataPtr textureData)
     {
-        SurfaceFormat format = textureData.Format == ImTextureFormat.Rgba32 ? SurfaceFormat.Color : SurfaceFormat.Alpha8;
-        Texture2D texture = new Texture2D(_graphicsDevice, textureData.Width, textureData.Height, false, format);
+        var format = textureData.Format == ImTextureFormat.Rgba32 ? SurfaceFormat.Color : SurfaceFormat.Alpha8;
+        var texture = new Texture2D(_graphicsDevice, textureData.Width, textureData.Height, false, format);
 
         if (textureData.Pixels != null)
         {
@@ -148,7 +147,7 @@ public class ImGuiRenderer
             texture.SetData(managedData);
         }
 
-        TextureInfo textureInfo = new TextureInfo()
+        var textureInfo = new TextureInfo()
         {
             Texture = texture,
             IsManaged = true,
@@ -161,15 +160,15 @@ public class ImGuiRenderer
     private unsafe void UpdateTextureData(ImTextureDataPtr textureData)
     {
         IntPtr texId = textureData.GetTexID();
-        if (!_textures.TryGetValue(texId, out TextureInfo textureInfo))
+        if (!_textures.TryGetValue(texId, out var textureInfo))
         {
             return;
         }
 
-        Texture2D texture = textureInfo.Texture;
+        var texture = textureInfo.Texture;
 
         // Check if the texture's dimensions or format have changed
-        SurfaceFormat newFormat = textureData.Format == ImTextureFormat.Rgba32 ? SurfaceFormat.Color : SurfaceFormat.Alpha8;
+        var newFormat = textureData.Format == ImTextureFormat.Rgba32 ? SurfaceFormat.Color : SurfaceFormat.Alpha8;
         if (texture.Width != textureData.Width || texture.Height != textureData.Height || texture.Format != newFormat)
         {
             texture.Dispose();
@@ -196,7 +195,7 @@ public class ImGuiRenderer
     private void DestroyTexture(ImTextureDataPtr textureData)
     {
         IntPtr texId = textureData.GetTexID();
-        if (_textures.TryGetValue(texId, out TextureInfo textureInfo))
+        if (_textures.TryGetValue(texId, out var textureInfo))
         {
             if (textureInfo.IsManaged)
             {
@@ -219,7 +218,7 @@ public class ImGuiRenderer
 
         unsafe
         {
-            ImDrawDataPtr drawData = ImGui.GetDrawData();
+            var drawData = ImGui.GetDrawData();
             ProcessTextureUpdates(drawData);
             RenderDrawData(drawData);
         }
@@ -231,14 +230,14 @@ public class ImGuiRenderer
 
         for (int i = 0; i < drawData.Textures.Size; i++)
         {
-            ImTextureDataPtr textureData = drawData.Textures.Data[i];
+            var textureData = drawData.Textures.Data[i];
             UpdateTexture(textureData);
         }
     }
 
     protected virtual void SetupInput()
     {
-        ImGuiIOPtr io = ImGui.GetIO();
+        var io = ImGui.GetIO();
 
         //////////////////////////////////////////////
         // MonoGame Specific
@@ -268,7 +267,7 @@ public class ImGuiRenderer
 
     protected virtual Effect UpdateEffect(Texture2D texture)
     {
-        ImGuiIOPtr io = ImGui.GetIO();
+        var io = ImGui.GetIO();
 
         _effect ??= new BasicEffect(_graphicsDevice);
 
@@ -289,9 +288,9 @@ public class ImGuiRenderer
             return;
         }
 
-        ImGuiIOPtr io = ImGui.GetIO();
-        MouseState mouse = Mouse.GetState();
-        KeyboardState keyboard = Keyboard.GetState();
+        var io = ImGui.GetIO();
+        var mouse = Mouse.GetState();
+        var keyboard = Keyboard.GetState();
 
         io.AddMousePosEvent(mouse.X, mouse.Y);
         io.AddMouseButtonEvent(0, mouse.LeftButton == ButtonState.Pressed);
@@ -307,9 +306,9 @@ public class ImGuiRenderer
         _scrollWheelValue = mouse.ScrollWheelValue;
         _horizontalScrollWheelValue = mouse.HorizontalScrollWheelValue;
 
-        foreach (Keys key in _allKeys)
+        foreach (var key in _allKeys)
         {
-            if (TryMapKeys(key, out ImGuiKey imguiKey))
+            if (TryMapKeys(key, out var imguiKey))
             {
                 io.AddKeyEvent(imguiKey, keyboard.IsKeyDown(key));
             }
@@ -388,13 +387,13 @@ public class ImGuiRenderer
     private unsafe void RenderDrawData(ImDrawData* drawData)
     {
         // Cache states so they can be restored when we're done.
-        Viewport lastViewport = _graphicsDevice.Viewport;
-        Rectangle lastScissorBox = _graphicsDevice.ScissorRectangle;
-        RasterizerState lastRasterizer = _graphicsDevice.RasterizerState;
-        DepthStencilState lastDepthStencil = _graphicsDevice.DepthStencilState;
-        Color lastBlendFactor = _graphicsDevice.BlendFactor;
-        BlendState lastBlendState = _graphicsDevice.BlendState;
-        SamplerState lastSamplerState = _graphicsDevice.SamplerStates[0];
+        var lastViewport = _graphicsDevice.Viewport;
+        var lastScissorBox = _graphicsDevice.ScissorRectangle;
+        var lastRasterizer = _graphicsDevice.RasterizerState;
+        var lastDepthStencil = _graphicsDevice.DepthStencilState;
+        var lastBlendFactor = _graphicsDevice.BlendFactor;
+        var lastBlendState = _graphicsDevice.BlendState;
+        var lastSamplerState = _graphicsDevice.SamplerStates[0];
 
         // Setup render state: 
         // - alpha-blending enabled
@@ -497,7 +496,7 @@ public class ImGuiRenderer
 
             for (int cmdi = 0; cmdi < cmdList->CmdBuffer.Size; cmdi++)
             {
-                ImDrawCmd* drawCmd = &cmdList->CmdBuffer.Data[cmdi];
+                var drawCmd = &cmdList->CmdBuffer.Data[cmdi];
 
                 if (drawCmd->ElemCount == 0)
                 {
@@ -505,9 +504,9 @@ public class ImGuiRenderer
                 }
 
                 // In v1.92, we need to handle ImTextureRef instead of ImTextureID
-                ImTextureRef textureRef = drawCmd->TexRef;
-                ImTextureID texId = textureRef.GetTexID();
-                if (!_textures.TryGetValue(texId, out TextureInfo textureInfo))
+                var textureRef = drawCmd->TexRef;
+                var texId = textureRef.GetTexID();
+                if (!_textures.TryGetValue(texId, out var textureInfo))
                 {
                     throw new InvalidOperationException($"Could not find a texture with id '{texId}', please check your bindings");
                 }
@@ -519,9 +518,9 @@ public class ImGuiRenderer
                     (int)(drawCmd->ClipRect.W - drawCmd->ClipRect.Y)
                 );
 
-                Effect effect = UpdateEffect(textureInfo.Texture);
+                var effect = UpdateEffect(textureInfo.Texture);
 
-                foreach (EffectPass pass in effect.CurrentTechnique.Passes)
+                foreach (var pass in effect.CurrentTechnique.Passes)
                 {
                     pass.Apply();
 
@@ -550,7 +549,7 @@ public class ImGuiRenderer
         _effect?.Dispose();
 
         // Clean up managed textures
-        foreach (TextureInfo textureInfo in _textures.Values)
+        foreach (var textureInfo in _textures.Values)
         {
             if (textureInfo.IsManaged)
             {
