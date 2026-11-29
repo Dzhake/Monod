@@ -1,4 +1,5 @@
-﻿//copypasted from https://github.com/HexaEngine/Hexa.NET.ImGui/tree/main/Examples/ExampleMonoGame with minor modifications, MIT license.
+﻿//copypasted from https://github.com/HexaEngine/Hexa.NET.ImGui/tree/main/Examples/ExampleMonoGame with some modifications, MIT license.
+//added mouse wrap-around while dragging (non-stop dragging).
 using Hexa.NET.ImGui;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -65,7 +66,7 @@ public class ImGuiRenderer
     private void SetupBackendCapabilities()
     {
         var io = ImGui.GetIO();
-        io.BackendFlags |= ImGuiBackendFlags.RendererHasTextures;
+        io.BackendFlags |= ImGuiBackendFlags.RendererHasTextures | ImGuiBackendFlags.HasSetMousePos;
 
         // Set up platform IO for texture management
         var platformIO = ImGui.GetPlatformIO();
@@ -214,6 +215,8 @@ public class ImGuiRenderer
 
     public virtual void AfterLayout()
     {
+        WrapMousePos();
+
         ImGui.Render();
 
         unsafe
@@ -289,6 +292,13 @@ public class ImGuiRenderer
         }
 
         var io = ImGui.GetIO();
+
+        if (io.WantSetMousePos)
+        {
+            Mouse.SetPosition((int)io.MousePos.X, (int)io.MousePos.Y);
+            io.WantSetMousePos = false;
+        }
+
         var mouse = Mouse.GetState();
         var keyboard = Keyboard.GetState();
 
@@ -319,6 +329,121 @@ public class ImGuiRenderer
         io.DisplaySize = new System.Numerics.Vector2(backBufferWidth, backBufferHeight);
 
         io.DisplayFramebufferScale = System.Numerics.Vector2.One;
+    }
+
+
+    /// <summary>
+    /// Enables the mouse wrap-around during drags. Default: true.
+    /// </summary>
+    public bool EnableMouseWrap { get; set; } = true;
+
+    /// <summary>
+    /// Decides whether the cursor should currently be wrapped around when it
+    /// reaches a window border. Only ever true while ImGui owns the mouse and
+    /// the user is actually dragging (a mouse button is held and the cursor
+    /// has moved past io.MouseDragThreshold since the click), so plain
+    /// clicks, hover and game-side input are never affected.
+    /// <para/>
+    /// Note that ImGui has no public way to tell "delta-driven" drags
+    /// (InputFloat/DragFloat, InputText selection - these wrap perfectly)
+    /// apart from "absolute-position" ones (moving a window by its title
+    /// bar, sliders, scrollbars, resize grips - wrapping those makes them
+    /// jump to the other side of the screen when the cursor crosses a
+    /// border). Override this method if you want to restrict the behaviour,
+    /// e.g. to only wrap for widgets you know are delta-driven.
+    /// </summary>
+    protected virtual bool IsMouseWrapActive()
+    {
+        if (!EnableMouseWrap)
+        {
+            return false;
+        }
+
+        var io = ImGui.GetIO();
+        if (!io.WantCaptureMouse)
+        {
+            return false;
+        }
+
+        // Any of the 5 mouse buttons (X1/X2 have no named enum members).
+        // lock_threshold = -1.0f makes ImGui use io.MouseDragThreshold.
+        for (int button = 0; button < 5; button++)
+        {
+            if (ImGui.IsMouseDragging((ImGuiMouseButton)button, -1.0f))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Wraps the position ImGui sees around the game window borders while a
+    /// drag is in progress. Called from <see cref="AfterLayout"/>, i.e. after
+    /// the current frame's widgets have run and before ImGui.Render().
+    /// </summary>
+    protected virtual void WrapMousePos()
+    {
+        if (!IsMouseWrapActive())
+        {
+            return;
+        }
+
+        var io = ImGui.GetIO();
+
+        // Ignore an invalid mouse position (ImGui uses (-FLT_MAX,-FLT_MAX)
+        // when there is no mouse, e.g. on another monitor).
+        if (io.MousePos.X < -1e30f || io.MousePos.Y < -1e30f)
+        {
+            return;
+        }
+
+        var bounds = _game.Window.ClientBounds;
+        if (bounds.Width < 4 || bounds.Height < 4)
+        {
+            return;
+        }
+
+        // The cursor is 0-based and can at most reach (size - 1).
+        float minX = 0.0f;
+        float minY = 0.0f;
+        float maxX = bounds.Width - 1.0f;
+        float maxY = bounds.Height - 1.0f;
+
+        var pos = io.MousePos;
+        var wrapped = pos;
+
+        if (wrapped.X <= minX)
+            wrapped.X = maxX - 1.0f;
+        else if (wrapped.X >= maxX)
+            wrapped.X = minX + 1.0f;
+        if (wrapped.Y <= minY)
+            wrapped.Y = maxY - 1.0f;
+        else if (wrapped.Y >= maxY)
+            wrapped.Y = minY + 1.0f;
+
+        if (wrapped.X != pos.X || wrapped.Y != pos.Y)
+        {
+            TeleportMousePos(wrapped);
+        }
+    }
+
+    /// <summary>
+    /// C# equivalent of ImGui's internal ImGui::TeleportMousePos(): sets the
+    /// mouse position ImGui sees, zeroing the per-frame mouse delta so the
+    /// jump is invisible to drag widgets, and requests the backend (us) to
+    /// move the physical cursor via io.WantSetMousePos.
+    /// If your Hexa.NET.ImGui version exposes the internal binding
+    /// (ImGui.TeleportMousePos), you can call that instead.
+    /// </summary>
+    protected static void TeleportMousePos(System.Numerics.Vector2 pos)
+    {
+        var io = ImGui.GetIO();
+        io.MousePos = pos;
+        io.MousePosPrev = pos;
+        io.MouseDelta = System.Numerics.Vector2.Zero;
+        io.WantSetMousePos = true;
     }
 
     private bool TryMapKeys(Keys key, out ImGuiKey imguiKey)
