@@ -64,4 +64,21 @@ public static class Utf8Builder
     }
 
     private static ReadOnlySpan<byte> BytesUnit(int unit) => unit switch { 0 => " B"u8, 1 => " KB"u8, 2 => " MB"u8, _ => " GB"u8 };
+
+    public static ReadOnlySpan<byte> Format<T>(T value, int offset = 0, string? format = null)
+    {
+        while (true)
+        {
+            byte[] buffer = Buffer;
+            var writer = new Utf8Writer(0, 0, buffer.AsSpan(offset), CultureInfo.InvariantCulture);
+            writer.AppendFormatted(value, format: format);
+            writer.AppendUtf8("\0"u8);
+            int len = writer.GetCurrentWritten();
+
+            if (writer.GetAllocatedDestinationSize() == buffer.Length - offset)
+                return buffer.AsSpan(offset, len);
+
+            _buffer = new byte[buffer.Length * 2];
+        }
+    }
 }
