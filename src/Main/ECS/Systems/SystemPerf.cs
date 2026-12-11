@@ -51,7 +51,7 @@ public struct SystemPerf
     #endregion
 
     #region methods
-    internal SystemPerf(int historyLength)
+    public SystemPerf(int historyLength)
     {
         history = new long[historyLength];
         lastTicks = -1;
@@ -60,10 +60,11 @@ public struct SystemPerf
     /// <summary>
     /// Return the average duration of the last <paramref name="count"/> executions in milliseconds.
     /// </summary>
-    public float LastAvgMs(int count)
+    public readonly float LastAvgMs(int count = -1)
     {
         long[] ticks = history;
         int length = ticks.Length;
+        if (count <= 0) count = length;
         count = Math.Min(updateCount, Math.Min(length, count));
         if (count == 0)
         {
@@ -94,6 +95,28 @@ public readonly struct PerfResource
     internal static long GetAllocatedBytes()
     {
         return GC.GetAllocatedBytesForCurrentThread();
+    }
+
+    /// <summary>
+    /// Update the <paramref name="perf"/> with the info from the current <see cref="PerfResource"/>.
+    /// </summary>
+    public void ApplyTo(ref SystemPerf perf)
+    {
+        if (this.time == 0)
+        {
+            return;
+        }
+
+        long time = Stopwatch.GetTimestamp();
+        long duration = time - this.time;
+        long memory = PerfResource.GetAllocatedBytes() - this.memory;
+        long[] history = perf.history;
+        int index = perf.updateCount++ % history.Length;
+        history[index] = duration;
+        perf.lastTicks = duration;
+        perf.sumTicks += duration;
+        perf.lastMemory = memory;
+        perf.sumMemory += memory;
     }
 }
 

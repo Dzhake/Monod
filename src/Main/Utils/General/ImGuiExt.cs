@@ -28,5 +28,10 @@ public static class ImGuiExt
             var vec = ImGui.GetStyleColorVec4(col);
             return *vec;
         }
+
+        public static unsafe bool SetDragDropPayload(ReadOnlySpan<byte> type, ImGuiCond cond = ImGuiCond.Once)
+        {
+            return ImGui.SetDragDropPayload(type, (void*)0, 0, cond);
+        }
     }
 }

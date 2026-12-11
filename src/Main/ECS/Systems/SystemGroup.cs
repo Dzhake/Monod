@@ -1,6 +1,5 @@
 ﻿using Monod.Graphics.ECS;
 using System.Collections;
-using System.Diagnostics;
 
 namespace Monod.ECS.Systems;
 
@@ -34,9 +33,9 @@ public class SystemGroup : SystemBase, IEnumerable
             }
             var childPerf = ctx.MonitorPerf ? new PerfResource() : default;
             system.Update(ctx);
-            SetPerfTicks(system, childPerf);
+            childPerf.ApplyTo(ref system.Perf);
         }
-        SetPerfTicks(this, selfPerf);
+        selfPerf.ApplyTo(ref Perf);
     }
 
     public void RemoveAllSystems()
@@ -59,27 +58,6 @@ public class SystemGroup : SystemBase, IEnumerable
     public void Add(SystemBase system)
     {
         ChildSystems.Add(system);
-    }
-
-    /// <summary>
-    /// Update <paramref name="system"/>'s Perf with the info from the <paramref name="start"/>.
-    /// </summary>
-    protected static void SetPerfTicks(SystemBase system, in PerfResource start)
-    {
-        if (start.time == 0)
-        {
-            return;
-        }
-        long time = Stopwatch.GetTimestamp();
-        long duration = time - start.time;
-        long memory = PerfResource.GetAllocatedBytes() - start.memory;
-        long[] history = system.Perf.history;
-        int index = system.Perf.updateCount++ % history.Length;
-        history[index] = duration;
-        system.Perf.lastTicks = duration;
-        system.Perf.sumTicks += duration;
-        system.Perf.lastMemory = memory;
-        system.Perf.sumMemory += memory;
     }
 
     /// <summary>
